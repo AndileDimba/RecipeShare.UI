@@ -1,0 +1,84 @@
+<div class="recipe-list-container">
+  <div class="container">
+    <div class="page-header">
+      <h2>All Recipes</h2>
+      <a routerLink="/new-recipe" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add New Recipe
+      </a>
+    </div>
+
+    <div *ngIf="loading" class="loading-container">
+      <div class="spinner"></div>
+      <p>Loading recipes...</p>
+    </div>
+
+    <div *ngIf="error && !loading" class="error-container">
+      <div class="alert alert-error">
+        <i class="fas fa-exclamation-triangle"></i>
+        <strong>Error:</strong> {{ error }}
+        <button class="btn btn-sm btn-outline" (click)="loadRecipes()">
+          <i class="fas fa-refresh"></i> Retry
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && !error" class="recipes-grid">
+      <div *ngIf="recipes.length === 0" class="empty-state">
+        <i class="fas fa-utensils fa-3x"></i>
+        <h3>No recipes yet</h3>
+        <p>Get started by adding your first recipe!</p>
+        <a routerLink="/new-recipe" class="btn btn-primary">Create First Recipe</a>
+      </div>
+
+      <div 
+        *ngFor="let recipe of recipes; trackBy: trackByRecipeId" 
+        class="recipe-card" 
+        [routerLink]="['/recipes', recipe.id]"
+        role="button"
+        tabindex="0">
+        
+        <div class="recipe-card-image">
+          <i class="fas fa-drumstick-bite" [style.color]="getRandomColor()"></i>
+        </div>
+        
+        <div class="recipe-card-content">
+          <h3 class="recipe-title">{{ recipe.title }}</h3>
+          
+          <div class="recipe-meta">
+            <span class="time-badge">
+              <i class="fas fa-clock"></i>
+              {{ getDuration(recipe) }}
+            </span>
+            
+            <div class="tags">
+              <span 
+                *ngFor="let tag of getTags(recipe); trackBy: trackByTag" 
+                class="tag"
+                [ngClass]="getTagClass(tag)">
+                {{ tag }}
+              </span>
+            </div>
+          </div>
+
+          <p class="recipe-description" *ngIf="recipe.steps">
+            {{ (recipe.steps.length > 100 ? (recipe.steps | slice:0:100) + '...' : recipe.steps) || 'No description available' }}
+          </p>
+          
+          <div class="recipe-actions">
+            <a [routerLink]="['/recipes', recipe.id]" class="btn btn-sm btn-outline">
+              <i class="fas fa-eye"></i> View
+            </a>
+            <a [routerLink]="['/recipes', recipe.id, 'edit']" class="btn btn-sm btn-outline">
+              <i class="fas fa-edit"></i> Edit
+            </a>
+            <button 
+              class="btn btn-sm btn-danger" 
+              (click)="deleteRecipe(recipe.id); $event.preventDefault(); $event.stopPropagation()">
+              <i class="fas fa-trash"></i> Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

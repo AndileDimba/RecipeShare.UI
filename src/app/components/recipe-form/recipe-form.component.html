@@ -1,0 +1,131 @@
+<div class="container">
+      <div class="page-header">
+        <h2>{{ isEditMode ? 'Edit Recipe' : 'New Recipe' }}</h2>
+        <a routerLink="/recipes" class="btn btn-outline">
+          <i class="fas fa-arrow-left"></i> Back to Recipes
+        </a>
+      </div>
+
+      <div *ngIf="loading" class="loading-container">
+        <div class="spinner"></div>
+        <p>{{ isEditMode ? 'Loading recipe...' : 'Preparing form...' }}</p>
+      </div>
+
+      <div *ngIf="error" class="error-container">
+        <div class="alert alert-error">
+          <i class="fas fa-exclamation-triangle"></i>
+          {{ error }}
+          <a routerLink="/recipes" class="btn btn-sm btn-outline">Back to Recipes</a>
+        </div>
+      </div>
+
+      <form *ngIf="!loading && !error" [formGroup]="recipeForm" (ngSubmit)="onSubmit()" class="recipe-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="title">Recipe Title *</label>
+            <input 
+              id="title"
+              type="text" 
+              formControlName="title"
+              class="form-control"
+              placeholder="Enter recipe title"
+              [class.is-invalid]="titleField.invalid && (titleField.dirty || titleField.touched)">
+            <div *ngIf="titleField.invalid && (titleField.dirty || titleField.touched)" class="invalid-feedback">
+              <div *ngIf="titleField.errors?.['required']">Title is required</div>
+              <div *ngIf="titleField.errors?.['minlength']">Title must be at least 3 characters</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="cookingTimeMinutes">Cooking Time (minutes) *</label>
+            <input 
+              id="cookingTimeMinutes"
+              type="number" 
+              formControlName="cookingTimeMinutes"
+              class="form-control"
+              min="1"
+              max="600"
+              placeholder="Enter cooking time"
+              [class.is-invalid]="cookingTimeField.invalid && (cookingTimeField.dirty || cookingTimeField.touched)">
+            <div *ngIf="cookingTimeField.invalid && (cookingTimeField.dirty || cookingTimeField.touched)" class="invalid-feedback">
+              <div *ngIf="cookingTimeField.errors?.['required']">Cooking time is required</div>
+              <div *ngIf="cookingTimeField.errors?.['min']">Cooking time must be at least 1 minute</div>
+              <div *ngIf="cookingTimeField.errors?.['max']">Cooking time cannot exceed 10 hours</div>
+            </div>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="ingredients">Ingredients *</label>
+            <textarea 
+              id="ingredients"
+              formControlName="ingredients"
+              class="form-control"
+              rows="3"
+              placeholder="Enter ingredients (comma-separated)"
+              [class.is-invalid]="ingredientsField.invalid && (ingredientsField.dirty || ingredientsField.touched)">
+            </textarea>
+            <div *ngIf="ingredientsField.invalid && (ingredientsField.dirty || ingredientsField.touched)" class="invalid-feedback">
+              <div *ngIf="ingredientsField.errors?.['required']">Ingredients are required</div>
+              <div *ngIf="ingredientsField.errors?.['minlength']">Please enter at least 5 characters</div>
+            </div>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="steps">Cooking Steps *</label>
+            <textarea 
+              id="steps"
+              formControlName="steps"
+              class="form-control"
+              rows="6"
+              placeholder="Enter step-by-step cooking instructions"
+              [class.is-invalid]="stepsField.invalid && (stepsField.dirty || stepsField.touched)">
+            </textarea>
+            <div *ngIf="stepsField.invalid && (stepsField.dirty || stepsField.touched)" class="invalid-feedback">
+              <div *ngIf="stepsField.errors?.['required']">Cooking steps are required</div>
+              <div *ngIf="stepsField.errors?.['minlength']">Please enter at least 10 characters</div>
+            </div>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="dietaryTags">Dietary Tags (optional)</label>
+            <input 
+              id="dietaryTags"
+              type="text" 
+              formControlName="dietaryTags"
+              class="form-control"
+              placeholder="e.g., vegetarian, gluten-free, vegan">
+            <small class="form-text text-muted">
+              Enter tags separated by commas (e.g., vegetarian, quick, healthy)
+            </small>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button 
+            type="button" 
+            class="btn btn-outline" 
+            routerLink="/recipes"
+            [disabled]="submitting">
+            <i class="fas fa-times"></i> Cancel
+          </button>
+          <button 
+            type="submit" 
+            class="btn btn-primary"
+            [disabled]="recipeForm.invalid || submitting">
+            <i class="fas fa-save"></i>
+            {{ isEditMode ? 'Update Recipe' : 'Create Recipe' }}
+          </button>
+        </div>
+
+        <div *ngIf="submitError" class="alert alert-error">
+          <i class="fas fa-exclamation-triangle"></i>
+          {{ submitError }}
+        </div>
+
+        <div *ngIf="submitSuccess" class="alert alert-success">
+          <i class="fas fa-check-circle"></i>
+          {{ submitSuccess }}
+          <a routerLink="/recipes" class="btn btn-sm btn-outline">View All Recipes</a>
+        </div>
+      </form>
+    </div>
